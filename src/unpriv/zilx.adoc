@@ -35,6 +35,8 @@ For a scaled unsigned-word-index load, whose mnemonic
 begins with `lxsuw`, the index operand is zero-extended from _X[rs1][31:0]_ to
 64 bits before scaling; these instructions are defined only for RV64.
 
+The notation _zext32(v)_ denotes the zero-extension of _v[31:0]_ to 64 bits.
+
 [[norm:Zilx_rd_x0]]
 ext:zilx[] loads with a destination of `x0` must still raise any exceptions
 and cause any other side effects even though the load value is discarded.
@@ -139,10 +141,10 @@ lxsuwd a0, (a1), a2   // RV64: a0 = mem[ X[a1] + (zext32(X[a2]) * 8) ]
 ==== Encodings
 
 [[norm:Zilx_common_encoding]]
-ext:zilx[] instructions use the `AMO` major
-opcode. The access width and signedness are encoded in _funct3_ using the same
-encoding as base integer loads, and the addressing mode is encoded in
-_funct5_.
+ext:zilx[] instructions are 32-bit instructions encoded in the `AMO` major
+opcode (`0101111`), with _funct5_=`10010`, `11010`, or `11110`. The access
+width and signedness are encoded in _funct3_ using the same encoding as base
+integer loads, and the addressing mode is encoded in _funct5_.
 
 [wavedrom, zilx-indexed-load-encoding, svg]
 ....
@@ -223,10 +225,6 @@ _inst[28:27]_ is `10`, matching the load-reserved and load-acquire encodings.
 The addressing mode is selected by _funct5_:
 `10010` selects the unscaled mode, `11010` selects the scaled mode, and `11110`
 selects the scaled unsigned-word-index mode.
-
-[[norm:Zilx_mode_rsv]]
-All _funct5_ values other than `10010`, `11010`, and
-`11110` are reserved within the ext:zilx[] encoding space.
 
 [[norm:Zilx_funct3_rsv]]
 In all ext:zilx[] addressing modes, _funct3_=`111` is
